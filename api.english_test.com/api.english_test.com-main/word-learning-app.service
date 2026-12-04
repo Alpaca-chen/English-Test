@@ -1,0 +1,18 @@
+[Unit]
+Description=Word Learning App API Service
+After=network.target mysql.service
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/var/www/api.english_test.com
+Environment="PATH=/var/www/api.english_test.com/venv/bin"
+ExecStart=/var/www/api.english_test.com/venv/bin/python3 start.py
+Restart=always
+RestartSec=10
+StandardOutput=append:/var/www/api.english_test.com/api.log
+StandardError=append:/var/www/api.english_test.com/api.log
+SyslogIdentifier=word-learning-app
+
+[Install]
+WantedBy=multi-user.target

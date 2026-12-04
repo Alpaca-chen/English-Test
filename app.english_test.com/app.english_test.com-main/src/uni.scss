@@ -1,0 +1,109 @@
+/* 全局样式变量 */
+$primary-color: #667eea !default;
+$text-color: #333333 !default;
+$border-color: #eeeeee !default;
+
+/* 主题色 */
+$theme-colors: (
+  'primary': $primary-color,
+  'success': #67C23A,
+  'warning': #E6A23C,
+  'danger': #F56C6C,
+  'info': #909399
+) !default;
+
+/* 字体大小 */
+$font-sizes: (
+  'xs': 20rpx,
+  'sm': 24rpx,
+  'base': 28rpx,
+  'lg': 32rpx,
+  'xl': 36rpx
+) !default;
+
+/* 间距 */
+$spacing-sizes: (
+  'xs': 10rpx,
+  'sm': 20rpx,
+  'base': 30rpx,
+  'lg': 40rpx,
+  'xl': 50rpx
+) !default;
+
+/* 圆角 */
+$border-radius: (
+  'sm': 4rpx,
+  'base': 8rpx,
+  'lg': 16rpx,
+  'full': 999rpx
+) !default;
+
+/* 全局混入 */
+@mixin flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@mixin text-ellipsis {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* 全局样式 */
+page {
+  font-size: 28rpx; // 使用直接值替代 map-get
+  color: $text-color;
+  background-color: #f8f8f8;
+}
+
+/* 通用样式类 */
+.flex {
+  display: flex;
+}
+
+.flex-center {
+  @include flex-center;
+}
+
+.flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.text-ellipsis {
+  @include text-ellipsis;
+}
+
+/* 边距工具类 */
+@each $key, $value in $spacing-sizes {
+  .m-#{$key} { margin: $value; }
+  .mt-#{$key} { margin-top: $value; }
+  .mr-#{$key} { margin-right: $value; }
+  .mb-#{$key} { margin-bottom: $value; }
+  .ml-#{$key} { margin-left: $value; }
+  
+  .p-#{$key} { padding: $value; }
+  .pt-#{$key} { padding-top: $value; }
+  .pr-#{$key} { padding-right: $value; }
+  .pb-#{$key} { padding-bottom: $value; }
+  .pl-#{$key} { padding-left: $value; }
+}
+
+/* 字体大小工具类 */
+@each $key, $value in $font-sizes {
+  .text-#{$key} { font-size: $value; }
+}
+
+/* 主题色工具类 */
+@each $key, $value in $theme-colors {
+  .text-#{$key} { color: $value; }
+  .bg-#{$key} { background-color: $value; }
+}
+
+/* 圆角工具类 */
+@each $key, $value in $border-radius {
+  .rounded-#{$key} { border-radius: $value; }
+} 

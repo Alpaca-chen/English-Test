@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>创建 TabBar 图标</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        .icon-preview {
+            display: flex;
+            gap: 20px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        .icon-item {
+            text-align: center;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 8px;
+            flex: 1;
+            min-width: 200px;
+        }
+        canvas {
+            border: 1px solid #ddd;
+            margin: 10px 0;
+            background: white;
+        }
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #5568d3;
+        }
+        .instructions {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+            border-left: 4px solid #ffc107;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎨 TabBar 图标生成器</h1>
+        
+        <div class="instructions">
+            <strong>使用说明：</strong>
+            <ol>
+                <li>点击下方的"下载"按钮，保存对应的图标</li>
+                <li>将下载的图标文件放到 <code>src/static/tabbar/</code> 目录</li>
+                <li>确保文件名正确（如 home.png, home-active.png 等）</li>
+                <li>重新运行项目即可看到图标效果</li>
+            </ol>
+        </div>
+
+        <div class="icon-preview">
+            <div class="icon-item">
+                <h3>首页 - 未选中</h3>
+                <canvas id="home" width="81" height="81"></canvas>
+                <br>
+                <button onclick="downloadIcon('home', '#999999')">下载 home.png</button>
+            </div>
+            <div class="icon-item">
+                <h3>首页 - 选中</h3>
+                <canvas id="home-active" width="81" height="81"></canvas>
+                <br>
+                <button onclick="downloadIcon('home-active', '#667eea')">下载 home-active.png</button>
+            </div>
+        </div>
+
+        <div class="icon-preview">
+            <div class="icon-item">
+                <h3>发现 - 未选中</h3>
+                <canvas id="discover" width="81" height="81"></canvas>
+                <br>
+                <button onclick="downloadIcon('discover', '#999999')">下载 discover.png</button>
+            </div>
+            <div class="icon-item">
+                <h3>发现 - 选中</h3>
+                <canvas id="discover-active" width="81" height="81"></canvas>
+                <br>
+                <button onclick="downloadIcon('discover-active', '#667eea')">下载 discover-active.png</button>
+            </div>
+        </div>
+
+        <div class="icon-preview">
+            <div class="icon-item">
+                <h3>我的 - 未选中</h3>
+                <canvas id="mine" width="81" height="81"></canvas>
+                <br>
+                <button onclick="downloadIcon('mine', '#999999')">下载 mine.png</button>
+            </div>
+            <div class="icon-item">
+                <h3>我的 - 选中</h3>
+                <canvas id="mine-active" width="81" height="81"></canvas>
+                <br>
+                <button onclick="downloadIcon('mine-active', '#667eea')">下载 mine-active.png</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 绘制首页图标（房子）
+        function drawHome(ctx, color) {
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.moveTo(40.5, 15);
+            ctx.lineTo(15, 40.5);
+            ctx.lineTo(15, 66);
+            ctx.lineTo(33, 66);
+            ctx.lineTo(33, 48);
+            ctx.lineTo(48, 48);
+            ctx.lineTo(48, 66);
+            ctx.lineTo(66, 66);
+            ctx.lineTo(66, 40.5);
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        // 绘制发现图标（指南针）
+        function drawDiscover(ctx, color) {
+            ctx.fillStyle = color;
+            // 外圆
+            ctx.beginPath();
+            ctx.arc(40.5, 40.5, 25, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2;
+            
+            // 指针
+            ctx.beginPath();
+            ctx.moveTo(40.5, 40.5);
+            ctx.lineTo(40.5, 25);
+            ctx.lineTo(35, 35);
+            ctx.closePath();
+            ctx.fill();
+            
+            ctx.beginPath();
+            ctx.moveTo(40.5, 40.5);
+            ctx.lineTo(40.5, 56);
+            ctx.lineTo(46, 46);
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        // 绘制我的图标（用户）
+        function drawMine(ctx, color) {
+            ctx.fillStyle = color;
+            // 头部
+            ctx.beginPath();
+            ctx.arc(40.5, 30, 12, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // 身体
+            ctx.beginPath();
+            ctx.arc(40.5, 60, 18, Math.PI, 0, true);
+            ctx.lineTo(58.5, 66);
+            ctx.lineTo(22.5, 66);
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        // 初始化所有图标
+        function initIcons() {
+            const icons = [
+                { id: 'home', draw: drawHome, color: '#999999' },
+                { id: 'home-active', draw: drawHome, color: '#667eea' },
+                { id: 'discover', draw: drawDiscover, color: '#999999' },
+                { id: 'discover-active', draw: drawDiscover, color: '#667eea' },
+                { id: 'mine', draw: drawMine, color: '#999999' },
+                { id: 'mine-active', draw: drawMine, color: '#667eea' }
+            ];
+
+            icons.forEach(icon => {
+                const canvas = document.getElementById(icon.id);
+                const ctx = canvas.getContext('2d');
+                ctx.clearRect(0, 0, 81, 81);
+                icon.draw(ctx, icon.color);
+            });
+        }
+
+        // 下载图标
+        function downloadIcon(id, color) {
+            const canvas = document.getElementById(id);
+            const link = document.createElement('a');
+            link.download = id + '.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+
+        // 页面加载时初始化
+        window.onload = initIcons;
+    </script>
+</body>
+</html>

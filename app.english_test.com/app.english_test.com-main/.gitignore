@@ -1,0 +1,42 @@
+node_modules/
+dist/
+# IDE和编辑器配置
+.vscode/
+.kiro/
+
+# 本地文档目录
+docs/
+
+# 包管理器锁定文件 - 保留 pnpm-lock.yaml，忽略 package-lock.json
+package-lock.json
+
+# 环境变量文件
+.env
+.env.local
+.env.*.local
+
+# 系统文件
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 日志文件
+*.log
+logs/
+
+# 测试覆盖率
+coverage/
+
+# 构建产物
+build/
+out/
+.output/
+
+# IDE项目文件
+.idea/
+*.swp
+*.swo
+
+# 临时文件
+tmp/
+temp/
