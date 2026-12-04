@@ -1,0 +1,121 @@
+{
+  "pages": [
+    {
+      "path": "pages/login/index",
+      "style": {
+        "navigationBarHidden": true
+      }
+    },
+    {
+      "path": "pages/home/index",
+      "style": {
+        "navigationBarHidden": true
+      }
+    },
+    {
+      "path": "pages/learn/index",
+      "style": {
+        "navigationBarHidden": true
+      }
+    },
+    {
+      "path": "pages/discover/index",
+      "style": {
+        "navigationBarHidden": true
+      }
+    },
+    {
+      "path": "pages/mine/index",
+      "style": {
+        "navigationBarHidden": true
+      }
+    },
+    {
+      "path": "pages/learn/word-study/index",
+      "style": {
+        "navigationBarHidden": true
+      }
+    },
+    {
+      "path": "pages/learn/word-bank-study/index",
+      "style": {
+        "navigationBarHidden": true
+      }
+    },
+    {
+      "path": "pages/mine/study-plan/index",
+      "style": {
+        "navigationBarHidden": true
+      }
+    },
+    {
+      "path": "pages/mine/mine_word/index",
+      "style": {
+        "navigationBarHidden": true
+      }
+    },
+    {
+      "path": "pages/mine/history/index",
+      "style": {
+        "navigationBarHidden": true
+      }
+    },
+    {
+      "path": "pages/mine/word-book/index",
+      "style": {
+        "navigationBarHidden": true
+      }
+    },
+    {
+      "path": "pages/mine/word-book/word",
+      "style": {
+        "navigationBarHidden": true
+      }
+    },
+    {
+      "path": "pages/mine/study-plan/book",
+      "style": {
+        "navigationBarHidden": true
+      }
+    }
+  ],
+  "entryPagePath": "pages/login/index",
+  "tabBar": {
+    "color": "#999999",
+    "selectedColor": "#5ba3d8",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "black",
+    "fontSize": "16px",
+    "height": "56px",
+    "list": [
+      {
+        "pagePath": "pages/home/index",
+        "text": "首页",
+        "iconPath": "static/tabbar/home.png",
+        "selectedIconPath": "static/tabbar/home-active.png"
+      },
+      {
+        "pagePath": "pages/learn/index",
+        "text": "学习",
+        "iconPath": "static/tabbar/discover.png",
+        "selectedIconPath": "static/tabbar/discover-active.png"
+      },
+      {
+        "pagePath": "pages/discover/index",
+        "text": "考试",
+        "iconPath": "static/tabbar/discover.png",
+        "selectedIconPath": "static/tabbar/discover-active.png"
+      },
+      {
+        "pagePath": "pages/mine/index",
+        "text": "我的",
+        "iconPath": "static/tabbar/mine.png",
+        "selectedIconPath": "static/tabbar/mine-active.png"
+      }
+    ]
+  },
+  "globalStyle": {
+    "navigationBarHidden": true,
+    "backgroundColor": "#F8F8F8"
+  }
+}

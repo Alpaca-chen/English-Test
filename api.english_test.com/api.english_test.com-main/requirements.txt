@@ -1,0 +1,32 @@
+# 核心依赖
+fastapi>=0.104.0
+uvicorn>=0.24.0
+sqlalchemy>=2.0.35
+pydantic>=2.5.0
+pydantic-settings>=2.0.0
+
+# 数据库驱动
+pymysql>=1.1.0
+aiomysql>=0.2.0
+# mysqlclient>=2.2.0  # 注释掉可能有问题的驱动
+cryptography>=3.4.8
+
+# 认证和安全
+python-jose[cryptography]>=3.3.0
+passlib[bcrypt]>=1.7.4
+bcrypt>=4.0.0
+python-multipart>=0.0.6
+
+# 工具库
+python-dotenv>=1.0.0
+loguru>=0.7.2
+
+# 速率限制和性能
+slowapi>=0.1.9
+limits>=5.5.0
+
+# 缓存支持
+redis>=4.0.0
+
+# 可选依赖celery>=5.2.0fastapi-mail>=1.2.0
+# 开发依赖（仅开发环境）

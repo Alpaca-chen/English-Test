@@ -1,0 +1,223 @@
+# =============================================================================
+# FastAPI企业级安全教学演示系统 - Docker Compose配置
+# 包含应用、数据库、Redis、监控等完整服务栈
+# =============================================================================
+
+version: '3.8'
+
+# 共享网络
+networks:
+  fastapi-network:
+    driver: bridge
+
+# 数据卷
+volumes:
+  mysql_data:
+    driver: local
+  redis_data:
+    driver: local
+  app_logs:
+    driver: local
+  prometheus_data:
+    driver: local
+  grafana_data:
+    driver: local
+
+services:
+  # =============================================================================
+  # 主应用服务
+  # =============================================================================
+  fastapi-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: production
+      args:
+        - FASTAPI_ENV=production
+    container_name: fastapi-security-app
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      # 数据库配置
+      - DATABASE_URL=mysql+pymysql://fastapi_user:fastapi_password@mysql:3306/fastapi_security
+      - DB_POOL_SIZE=10
+      - DB_MAX_OVERFLOW=20
+      - DB_POOL_TIMEOUT=30
+      
+      # Redis配置
+      - REDIS_URL=redis://redis:6379/0
+      - REDIS_PASSWORD=${REDIS_PASSWORD:-}
+      
+      # 应用配置
+      - SECRET_KEY=${SECRET_KEY:-your-super-secret-key-change-in-production}
+      - DEBUG=false
+      - LOG_LEVEL=INFO
+      
+      # 安全配置
+      - JWT_EXPIRE_MINUTES=60
+      - RATE_LIMIT_ENABLED=true
+      - CORS_ORIGINS=http://localhost:3000,http://localhost:8080
+      
+      # 性能配置
+      - WORKERS=4
+      - MAX_CONNECTIONS=1000
+    volumes:
+      - app_logs:/app/logs
+      - ./config:/app/config:ro
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - fastapi-network
+    healthcheck:
+      test: ["CMD", "python", "/app/healthcheck.py"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # =============================================================================
+  # MySQL数据库服务
+  # =============================================================================
+  mysql:
+    image: mysql:8.0
+    container_name: fastapi-mysql
+    restart: unless-stopped
+    ports:
+      - "3306:3306"
+    environment:
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD:-root_password}
+      - MYSQL_DATABASE=fastapi_security
+      - MYSQL_USER=fastapi_user
+      - MYSQL_PASSWORD=${MYSQL_PASSWORD:-fastapi_password}
+      - MYSQL_CHARSET=utf8mb4
+      - MYSQL_COLLATION=utf8mb4_unicode_ci
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/api_security_demo.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - ./deploy/mysql.cnf:/etc/mysql/conf.d/custom.cnf:ro
+    command: >
+      --default-authentication-plugin=mysql_native_password
+      --character-set-server=utf8mb4
+      --collation-server=utf8mb4_unicode_ci
+      --max_connections=1000
+      --innodb_buffer_pool_size=256M
+      --innodb_log_file_size=64M
+      --slow_query_log=1
+      --long_query_time=2
+    networks:
+      - fastapi-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+  # =============================================================================
+  # Redis缓存服务
+  # =============================================================================
+  redis:
+    image: redis:7-alpine
+    container_name: fastapi-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    environment:
+      - REDIS_PASSWORD=${REDIS_PASSWORD:-}
+    volumes:
+      - redis_data:/data
+      - ./deploy/redis.conf:/usr/local/etc/redis/redis.conf:ro
+    command: >
+      redis-server /usr/local/etc/redis/redis.conf
+      --requirepass ${REDIS_PASSWORD:-}
+      --maxmemory 256mb
+      --maxmemory-policy allkeys-lru
+      --save 900 1
+      --save 300 10
+      --save 60 10000
+    networks:
+      - fastapi-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # =============================================================================
+  # Nginx反向代理（可选）
+  # =============================================================================
+  nginx:
+    image: nginx:alpine
+    container_name: fastapi-nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./deploy/ssl:/etc/nginx/ssl:ro
+      - app_logs:/var/log/nginx
+    depends_on:
+      - fastapi-app
+    networks:
+      - fastapi-network
+    profiles:
+      - production
+
+  # =============================================================================
+  # Prometheus监控（可选）
+  # =============================================================================
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: fastapi-prometheus
+    restart: unless-stopped
+    ports:
+      - "9090:9090"
+    volumes:
+      - prometheus_data:/prometheus
+      - ./deploy/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/etc/prometheus/console_libraries'
+      - '--web.console.templates=/etc/prometheus/consoles'
+      - '--storage.tsdb.retention.time=200h'
+      - '--web.enable-lifecycle'
+    networks:
+      - fastapi-network
+    profiles:
+      - monitoring
+
+  # =============================================================================
+  # Grafana可视化（可选）
+  # =============================================================================
+  grafana:
+    image: grafana/grafana:latest
+    container_name: fastapi-grafana
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD:-admin}
+      - GF_USERS_ALLOW_SIGN_UP=false
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./deploy/grafana/provisioning:/etc/grafana/provisioning:ro
+    depends_on:
+      - prometheus
+    networks:
+      - fastapi-network
+    profiles:
+      - monitoring
+
+# =============================================================================
+# 使用说明：
+# 开发环境: docker-compose up
+# 生产环境: docker-compose --profile production up
+# 包含监控: docker-compose --profile production --profile monitoring up
+# 测试环境: docker-compose run --rm fastapi-app python -m pytest
+# =============================================================================
